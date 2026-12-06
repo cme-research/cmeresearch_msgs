@@ -11,6 +11,7 @@ find_package(ament_cmake REQUIRED)
 # further dependencies manually.
 find_package(rosidl_default_generators REQUIRED)
 find_package(std_msgs)
+find_package(action_msgs REQUIRED)
 
 
 if(BUILD_TESTING)
@@ -23,6 +24,10 @@ if(BUILD_TESTING)
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+
+  # Interface guard: registration, serialization and wire-format (type hash) checks.
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_interfaces test/test_interfaces.py TIMEOUT 60)
 endif()
 
 rosidl_generate_interfaces(${PROJECT_NAME}
@@ -31,7 +36,8 @@ rosidl_generate_interfaces(${PROJECT_NAME}
         "msg/RobotState.msg"
         "msg/SystemStats.msg"
         "msg/NavStatus.msg"
-        DEPENDENCIES std_msgs
+        "action/MoveSteps.action"
+        DEPENDENCIES std_msgs action_msgs
 )
 
 ament_package()
